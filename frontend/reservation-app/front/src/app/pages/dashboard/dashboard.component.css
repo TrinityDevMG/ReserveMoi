@@ -1,0 +1,40 @@
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+/* Animation d'apparition des empty states */
+@keyframes emptyFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.navbar-title[_ngcontent-ng-c4152163106] {
+    font-size: 20px;
+    color: white;
+    margin-top: 10px;
+    margin-left: 10px;
+}
+
+.empty-fade-in {
+  animation: emptyFadeIn 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Animation d'apparition des panneaux contenu */
+@keyframes panelSlideIn {
+  from {
+    opacity: 0;
+    transform: translateX(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+app-salles-panel, app-calendar-panel {
+  animation: panelSlideIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+}

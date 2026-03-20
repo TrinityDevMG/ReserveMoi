@@ -1,0 +1,26 @@
+@keyframes etageSlideIn {
+  from { opacity: 0; transform: translateX(-8px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+.etage-item {
+  animation: etageSlideIn 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Scrollbar palette Carlton */
+.etage-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: #CCB69B transparent;
+}
+.etage-scroll::-webkit-scrollbar       { width: 4px; }
+.etage-scroll::-webkit-scrollbar-track { background: transparent; }
+.etage-scroll::-webkit-scrollbar-thumb { background: #CCB69B; border-radius: 99px; }
+.etage-scroll::-webkit-scrollbar-thumb:hover { background: #473144; }
+
+/* Host prend toute la hauteur SANS overflow:hidden pour que le clic passe */
+:host {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}

@@ -1,0 +1,26 @@
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+/* Tout le styling est géré par les classes Tailwind dans le HTML */
+/* Ce fichier ne contient que l'import de la police */
+
+/* ── Typewriter "Bienvenue" ── */
+@keyframes typing {
+  from { width: 0; }
+  to   { width: 100%; }
+}
+
+@keyframes blink {
+  0%, 100% { border-color: transparent; }
+  50%       { border-color: #473144; }
+}
+
+.typewriter {
+  display: inline-block;
+  overflow: hidden;
+  white-space: nowrap;
+  width: 0;
+  border-right: 3px solid #473144;
+  animation:
+    typing 0.6s steps(9, end) 0.2s forwards,
+    blink  0.6s step-end 0.2s 3;
+}

@@ -1,0 +1,244 @@
+<div class="calendar-wrapper">
+
+  <!-- SCROLL CONTAINER -->
+  <div class="scroll-container">
+
+    <!-- ===== FICHE SALLE ===== -->
+    <div class="salle-fiche">
+      <div class="salle-info">
+        <h3>{{ salle.nom }}</h3>
+        <div class="salle-tags">
+          <span class="tag blue"><mat-icon>group</mat-icon>{{ salle.capacite }} pers.</span>
+          <span class="tag gray"><mat-icon>straighten</mat-icon>{{ salle.taille }}</span>
+          <span class="tag green"><mat-icon>payments</mat-icon>{{ formatTarif(salle.tarif) }}/h</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== CONTENU PRINCIPAL ===== -->
+    <div class="main-body">
+
+      <!-- CALENDRIER -->
+      <div class="calendar-card">
+        <div class="cal-nav">
+          <button class="nav-btn" (click)="moisPrecedent()">
+            <mat-icon>chevron_left</mat-icon>
+          </button>
+          <div class="cal-title">
+            <span>{{ getNomMois() }}</span>
+            @if (isLoadingMois) {
+              <mat-spinner diameter="14"></mat-spinner>
+            }
+          </div>
+          <button class="nav-btn" (click)="moisSuivant()">
+            <mat-icon>chevron_right</mat-icon>
+          </button>
+        </div>
+
+        <div class="legende">
+          <span class="leg"><span class="dot vert"></span>Libre</span>
+          <span class="leg"><span class="dot jaune"></span>Partiel</span>
+          <span class="leg"><span class="dot rouge"></span>Complet</span>
+        </div>
+
+        <div class="cal-grid">
+          @for (nom of joursNoms; track nom) {
+            <div class="jour-header">{{ nom }}</div>
+          }
+          @for (jour of jours; track jour.dateStr) {
+            <div
+              class="jour-cell"
+              [class.autre-mois]="!jour.estMoisCourant"
+              [class.est-passe]="jour.estPasse && jour.estMoisCourant"
+              [class.est-aujourdhui]="jour.estAujourdhui"
+              [class.est-selected]="selectedDate?.dateStr === jour.dateStr"
+              [class.clickable]="jour.estMoisCourant && !jour.estPasse"
+              [class.statut-libre]="jour.estMoisCourant && !jour.estPasse && jour.statut === 'libre'"
+              [class.statut-partiel]="jour.estMoisCourant && !jour.estPasse && jour.statut === 'partiel'"
+              [class.statut-complet]="jour.estMoisCourant && !jour.estPasse && jour.statut === 'complet'"
+              (click)="onDateClick(jour)">
+              <span class="jour-num">{{ jour.jourmois }}</span>
+              @if (jour.estMoisCourant && !jour.estPasse && jour.statut !== 'inconnu') {
+                <span class="jour-indicator"
+                  [class.ind-libre]="jour.statut === 'libre'"
+                  [class.ind-partiel]="jour.statut === 'partiel'"
+                  [class.ind-complet]="jour.statut === 'complet'">
+                </span>
+              }
+            </div>
+          }
+        </div>
+      </div>
+
+      <!-- CRÉNEAUX -->
+      <div class="creneaux-card">
+
+        @if (!selectedDate) {
+          <div class="creneaux-empty">
+            <lucide-icon [img]="CalendarDays" class="empty-cal-icon"></lucide-icon>
+            <h4>Sélectionnez une date</h4>
+            <p>Cliquez sur un jour pour voir les créneaux</p>
+          </div>
+        } @else {
+
+          <!-- Header -->
+          <div class="creneaux-top">
+            <div class="creneaux-date">
+              <mat-icon>event</mat-icon>
+              <div>
+                <h4>{{ getJourLabel() }}</h4>
+                <p class="dispo-count">{{ creneauxLibresCount }} créneaux libres</p>
+              </div>
+            </div>
+          </div>
+
+          @if (isLoadingCreneaux) {
+            <div class="creneaux-loading">
+              <mat-spinner diameter="28"></mat-spinner>
+            </div>
+          } @else {
+
+            <div class="creneaux-list">
+              @for (creneau of creneaux; track creneau.heure; let i = $index) {
+                <div
+                  class="creneau-item"
+                  [class.libre]="creneau.libre && !creneau.selected"
+                  [class.selected]="creneau.selected"
+                  [class.occupe]="!creneau.libre"
+                  (click)="creneau.libre ? toggleCreneau(creneau) : null">
+
+                  <!-- Horaire -->
+                  <div class="cr-time">
+                    <span class="cr-h">{{ creneau.heure }}</span>
+                    <span class="cr-sep">›</span>
+                    <span class="cr-h">{{ getHeureFin(i) }}</span>
+                  </div>
+
+                  <!-- Statut -->
+                  <div class="cr-statut">
+                    @if (!creneau.libre) {
+                      <mat-icon class="icon-occupe">cancel</mat-icon>
+                      <span class="nom-client">{{ creneau.clientNom }}</span>
+                    } @else if (creneau.selected) {
+                      <mat-icon class="icon-selected">check_circle</mat-icon>
+                      <span class="txt-selected">Sélectionné</span>
+                    } @else {
+                      <mat-icon class="icon-libre">radio_button_unchecked</mat-icon>
+                      <span class="txt-libre">Dispo</span>
+                    }
+                  </div>
+
+                  <!-- Actions -->
+                  @if (!creneau.libre && creneau.reservationId) {
+                    <!-- Bouton annuler réservation -->
+                    <button
+                      class="btn-annuler-resa"
+                      [class.loading]="cancellingId === creneau.reservationId"
+                      (click)="$event.stopPropagation(); confirmerAnnulation(creneau)"
+                      title="Annuler cette réservation">
+                      @if (cancellingId === creneau.reservationId) {
+                        <mat-spinner diameter="12"></mat-spinner>
+                      } @else {
+                        <lucide-icon [img]="Trash2" class="w-3 h-3 stroke-[2.5]"></lucide-icon>
+                      }
+                    </button>
+                  }
+                  @if (creneau.libre && !creneau.selected) {
+                    <span class="cr-action">+ Ajouter</span>
+                  }
+                  @if (creneau.selected) {
+                    <span class="cr-action-selected">✓</span>
+                  }
+
+                </div>
+              }
+            </div>
+
+            @if (creneauxSelectionnes.length > 0) {
+              <div class="reservation-bar">
+                <div class="bar-info">
+                  <div class="bar-horaire">
+                    <mat-icon>schedule</mat-icon>
+                    <span>{{ heureDebutSelection }} → {{ heureFinSelection }}</span>
+                    <span class="bar-duree">({{ dureeSelection }}h)</span>
+                  </div>
+                  <div class="bar-tarif">
+                    <mat-icon>payments</mat-icon>
+                    <span>{{ formatTarif(totalTarifSelection) }}</span>
+                  </div>
+                </div>
+                <button class="btn-reserver" (click)="ouvrirFormulaire()">
+                  <mat-icon>event_available</mat-icon>
+                  Réserver
+                </button>
+              </div>
+            }
+
+          }
+        }
+
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- ══ DIALOG CONFIRMATION ANNULATION ══ -->
+  @if (showConfirmDialog) {
+    <div class="confirm-overlay" (click)="annulerDialog()">
+      <div class="confirm-dialog" (click)="$event.stopPropagation()">
+        <!-- Icône -->
+        <div class="confirm-icon">
+          <lucide-icon [img]="AlertTriangle" class="w-6 h-6 text-[#473144] stroke-[2]"></lucide-icon>
+        </div>
+        <!-- Texte -->
+        <div class="confirm-content">
+          <h3 class="confirm-title">Annuler la réservation ?</h3>
+          <p class="confirm-sub">
+            Réservation de <strong>{{ creneauAnnuler?.clientNom }}</strong>
+          </p>
+          <!-- Avertissement tous les créneaux -->
+          <div class="confirm-all-slots">
+            <lucide-icon [img]="AlertTriangle" class="w-3 h-3 stroke-[2]"></lucide-icon>
+            <span>Tous les créneaux liés à cette réservation seront supprimés.</span>
+          </div>
+          <p class="confirm-warn">Cette action est irréversible.</p>
+        </div>
+        <!-- Boutons -->
+        <div class="confirm-actions">
+          <button class="confirm-btn-cancel" (click)="annulerDialog()">
+            Garder
+          </button>
+          <button class="confirm-btn-confirm" (click)="executerAnnulation()">
+            <lucide-icon [img]="Trash2" class="w-3.5 h-3.5 stroke-[2.5]"></lucide-icon>
+            Oui
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- ══ TOAST NOTIFICATION ══ -->
+  @if (showToast) {
+    <div class="toast-notification" [class.toast-error]="toastType === 'error'">
+      <div class="toast-bar"></div>
+      <div class="toast-body">
+        <div class="toast-icon-wrap" [class.error]="toastType === 'error'">
+          <lucide-icon
+            [img]="toastType === 'error' ? AlertTriangle : CheckCircle2"
+            class="w-5 h-5 text-white stroke-[2.5]">
+          </lucide-icon>
+        </div>
+        <div class="toast-text">
+          <p class="toast-title">{{ toastMessage }}</p>
+          <p class="toast-sub">{{ toastType === 'error' ? 'Veuillez réessayer.' : 'Calendrier mis à jour.' }}</p>
+        </div>
+        <button class="toast-close" (click)="showToast = false">
+          <lucide-icon [img]="X" class="w-4 h-4 stroke-[2.5]"></lucide-icon>
+        </button>
+      </div>
+      <div class="toast-progress" [class.error]="toastType === 'error'"></div>
+    </div>
+  }
+
+</div>

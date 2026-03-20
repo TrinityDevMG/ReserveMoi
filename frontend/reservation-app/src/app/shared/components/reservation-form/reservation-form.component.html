@@ -1,0 +1,151 @@
+<div class="form-wrapper">
+
+  <!-- Header -->
+  <div class="form-header">
+    <div class="header-left">
+      <div class="header-icon">
+        <mat-icon>event_available</mat-icon>
+      </div>
+      <div>
+        <h2>Nouvelle Réservation</h2>
+        <p>{{ salle.nom }}</p>
+      </div>
+    </div>
+    <button class="close-btn" (click)="onCancel()">
+      <mat-icon>close</mat-icon>
+    </button>
+  </div>
+
+  <!-- Récapitulatif -->
+  <div class="recap-card">
+    <div class="recap-row">
+      <span class="recap-label"><mat-icon>meeting_room</mat-icon>Salle</span>
+      <span class="recap-val">{{ salle.nom }}</span>
+    </div>
+    <div class="recap-divider"></div>
+    <div class="recap-row">
+      <span class="recap-label"><mat-icon>calendar_today</mat-icon>Date</span>
+      <span class="recap-val">{{ formatDate(dateDebut) }}</span>
+    </div>
+    <div class="recap-divider"></div>
+    <div class="recap-row">
+      <span class="recap-label"><mat-icon>schedule</mat-icon>Horaire</span>
+      <span class="recap-val">
+        {{ formatHeure(dateDebut) }} → {{ formatHeure(dateFin) }}
+        <span class="duree-badge">{{ dureeHeures }}h</span>
+      </span>
+    </div>
+    <div class="recap-divider"></div>
+    <div class="recap-row total-row">
+      <span class="recap-label total-label"><mat-icon>payments</mat-icon>Total</span>
+      <span class="recap-val total-val">{{ formatTarif(totalTarif) }}</span>
+    </div>
+  </div>
+
+  <!-- Formulaire -->
+  <form [formGroup]="form" (ngSubmit)="onSubmit()">
+
+    <div class="section-title">
+      <mat-icon>person</mat-icon>
+      Informations client
+    </div>
+
+    <div class="form-grid">
+
+      <!-- Nom -->
+      <div class="field-group">
+        <label>Nom complet <span class="required">*</span></label>
+        <div class="field-input" [class.field-error]="form.get('clientNom')?.invalid && form.get('clientNom')?.touched">
+          <mat-icon>badge</mat-icon>
+          <input type="text" formControlName="clientNom" placeholder="Ex: Rakoto Jean">
+        </div>
+        @if (form.get('clientNom')?.hasError('required') && form.get('clientNom')?.touched) {
+          <span class="err-msg">Nom requis</span>
+        }
+        @if (form.get('clientNom')?.hasError('minlength') && form.get('clientNom')?.touched) {
+          <span class="err-msg">Minimum 3 caractères</span>
+        }
+      </div>
+
+      <!-- Téléphone -->
+      <div class="field-group">
+        <label>Téléphone <span class="required">*</span></label>
+        <div class="field-input" [class.field-error]="form.get('clientTel')?.invalid && form.get('clientTel')?.touched">
+          <mat-icon>phone</mat-icon>
+          <input type="tel" formControlName="clientTel" placeholder="034 00 000 00">
+        </div>
+        @if (form.get('clientTel')?.hasError('required') && form.get('clientTel')?.touched) {
+          <span class="err-msg">Téléphone requis</span>
+        }
+      </div>
+
+    </div>
+
+    <!-- Email -->
+    <div class="field-group full">
+      <label>Email <span class="required">*</span></label>
+      <div class="field-input" [class.field-error]="form.get('clientEmail')?.invalid && form.get('clientEmail')?.touched">
+        <mat-icon>email</mat-icon>
+        <input type="email" formControlName="clientEmail" placeholder="client@email.com">
+      </div>
+      @if (form.get('clientEmail')?.hasError('required') && form.get('clientEmail')?.touched) {
+        <span class="err-msg">Email requis</span>
+      }
+      @if (form.get('clientEmail')?.hasError('email') && form.get('clientEmail')?.touched) {
+        <span class="err-msg">Email invalide</span>
+      }
+    </div>
+
+    <!-- Nb personnes -->
+    <div class="field-group full">
+      <label>Nombre de personnes <span class="required">*</span></label>
+      <div class="field-input" [class.field-error]="form.get('nbPersonnes')?.invalid && form.get('nbPersonnes')?.touched">
+        <mat-icon>group</mat-icon>
+        <input type="number" formControlName="nbPersonnes" [placeholder]="'Maximum: ' + salle.capacite + ' personnes'" min="1" [max]="salle.capacite">
+      </div>
+      @if (form.get('nbPersonnes')?.hasError('required') && form.get('nbPersonnes')?.touched) {
+        <span class="err-msg">Nombre requis</span>
+      }
+      @if (form.get('nbPersonnes')?.hasError('max')) {
+        <span class="err-msg">Maximum {{ salle.capacite }} personnes pour cette salle</span>
+      }
+      @if (form.get('nbPersonnes')?.hasError('min')) {
+        <span class="err-msg">Minimum 1 personne</span>
+      }
+    </div>
+
+    <!-- Notes -->
+    <div class="field-group full">
+      <label>Notes <span class="optional">(optionnel)</span></label>
+      <div class="field-input field-textarea">
+        <mat-icon>note_alt</mat-icon>
+        <textarea formControlName="notes" rows="2" placeholder="Informations supplémentaires, équipements spéciaux..."></textarea>
+      </div>
+    </div>
+
+    <!-- Erreur -->
+    @if (errorMessage) {
+      <div class="error-banner">
+        <mat-icon>error_outline</mat-icon>
+        {{ errorMessage }}
+      </div>
+    }
+
+    <!-- Actions -->
+    <div class="form-actions">
+<button type="submit" class="btn-submit" [disabled]="form.invalid || isLoading">
+        @if (isLoading) {
+          <mat-spinner diameter="18"></mat-spinner>
+          <span>En cours...</span>
+        } @else {
+          <ng-container>
+            <mat-icon>check_circle</mat-icon>
+            Confirmer la réservation
+          </ng-container>
+        }
+      </button>
+    </div>
+
+  </form>
+
+</div>

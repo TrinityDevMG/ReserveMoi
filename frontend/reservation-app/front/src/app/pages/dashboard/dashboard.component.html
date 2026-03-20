@@ -1,0 +1,119 @@
+<div class="flex flex-col h-screen overflow-hidden bg-[#f7f3f6] font-['Plus_Jakarta_Sans',sans-serif]">
+
+  <!-- ══ NAVBAR ══ -->
+  <header class="flex items-center justify-between px-5 h-[52px] min-h-[52px] flex-shrink-0 bg-[#473144] z-10">
+
+    <!-- Left — Brand -->
+    <div class="flex items-center gap-2.5">
+      <div class="w-7 h-7 rounded-[8px] bg-white/15 flex items-center justify-center">
+        <lucide-icon [img]="Building2" class="w-3.5 h-3.5 text-white stroke-[2]"></lucide-icon>
+      </div>
+      <h1 class="navbar-title">Carlton Madagascar</h1>
+    </div>
+
+    <!-- Right — Actions -->
+    <div class="flex items-center gap-2">
+      <button
+        (click)="logout()"
+        class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-white/20 text-white/85 text-[0.75rem] font-semibold hover:bg-white/10 transition-all duration-150">
+        <lucide-icon [img]="LogOut" class="w-3.5 h-3.5 stroke-[2]"></lucide-icon>
+        Déconnexion
+      </button>
+    </div>
+
+  </header>
+
+  <!-- ══ CONTENU PRINCIPAL ══ -->
+  <main class="flex flex-1 gap-3 p-3 overflow-hidden min-h-0">
+
+    <!-- ── PANNEAU ÉTAGES ── -->
+    <section class="flex flex-col w-[200px] flex-shrink-0 bg-white rounded-2xl border border-[#ede0ea] shadow-[0_2px_12px_rgba(71,49,68,0.06)] overflow-hidden min-h-0">
+      <div class="flex items-center gap-2 px-4 py-3 border-b border-[#f5edf3] bg-[#fdf9fc] flex-shrink-0">
+        <lucide-icon [img]="Layers" class="w-4 h-4 text-[#CCB69B] stroke-[2]"></lucide-icon>
+        <span class="text-xs font-bold text-[#473144] uppercase tracking-wide">Étages</span>
+      </div>
+      <app-etages-panel (etageSelected)="onEtageSelected($event)"></app-etages-panel>
+    </section>
+
+    <!-- ── PANNEAU SALLES ── -->
+    <section class="flex flex-col w-[270px] flex-shrink-0 bg-white rounded-2xl border border-[#ede0ea] shadow-[0_2px_12px_rgba(71,49,68,0.06)] overflow-hidden min-h-0">
+      <div class="flex items-center gap-2 px-4 py-3 border-b border-[#f5edf3] bg-[#fdf9fc] flex-shrink-0">
+        <lucide-icon [img]="DoorOpen" class="w-4 h-4 text-[#CCB69B] stroke-[2]"></lucide-icon>
+        <span class="text-xs font-bold text-[#473144] uppercase tracking-wide">
+          Salles
+          @if (selectedEtage) {
+            <span class="text-[#b89db4] normal-case font-medium ml-1">— {{ selectedEtage.nom }}</span>
+          }
+        </span>
+      </div>
+
+      @if (selectedEtage) {
+        <app-salles-panel
+          [etage]="selectedEtage"
+          (salleSelected)="onSalleSelected($event)">
+        </app-salles-panel>
+      } @else {
+        <!-- Empty state salles -->
+        <div class="flex-1 flex flex-col items-center justify-center gap-4 p-6 empty-fade-in">
+          <div class="w-16 h-16 rounded-2xl bg-[#f9f4f8] border border-[#ede0ea] flex items-center justify-center">
+            <lucide-icon [img]="DoorClosed" class="w-7 h-7 text-[#d4bad0] stroke-[1.5]"></lucide-icon>
+          </div>
+          <div class="text-center">
+            <p class="text-sm font-semibold text-[#c9b6c6]">Aucune salle</p>
+            <p class="text-xs text-[#d4bad0] mt-1">Sélectionnez un étage<br>pour voir les salles</p>
+          </div>
+          <div class="flex items-center gap-1.5 text-[#CCB69B] text-xs font-medium">
+            <lucide-icon [img]="ArrowLeft" class="w-3.5 h-3.5 stroke-[2]"></lucide-icon>
+            Choisissez un étage
+          </div>
+        </div>
+      }
+    </section>
+
+    <!-- ── PANNEAU CALENDRIER ── -->
+    <section class="flex flex-col flex-1 min-w-0 bg-white rounded-2xl border border-[#ede0ea] shadow-[0_2px_12px_rgba(71,49,68,0.06)] overflow-hidden">
+      <div class="flex items-center gap-2 px-4 py-3 border-b border-[#f5edf3] bg-[#fdf9fc] flex-shrink-0">
+        <lucide-icon [img]="CalendarDays" class="w-4 h-4 text-[#CCB69B] stroke-[2]"></lucide-icon>
+        <span class="text-xs font-bold text-[#473144] uppercase tracking-wide">
+          Calendrier
+          @if (selectedSalle) {
+            <span class="text-[#b89db4] normal-case font-medium ml-1">— {{ selectedSalle.nom }}</span>
+          }
+        </span>
+      </div>
+
+      @if (selectedSalle) {
+        <app-calendar-panel [salle]="selectedSalle"></app-calendar-panel>
+      } @else {
+        <!-- Empty state calendrier -->
+        <div class="flex-1 flex flex-col items-center justify-center gap-5 p-8 empty-fade-in">
+          <div class="relative">
+            <div class="w-24 h-24 rounded-3xl bg-[#f9f4f8] border-2 border-[#ede0ea] flex items-center justify-center">
+              <lucide-icon [img]="CalendarX2" class="w-10 h-10 text-[#d4bad0] stroke-[1.25]"></lucide-icon>
+            </div>
+            <!-- Petits éléments déco -->
+            <div class="absolute -top-2 -right-2 w-6 h-6 rounded-lg bg-[#CCB69B]/20 border border-[#CCB69B]/30 flex items-center justify-center">
+              <lucide-icon [img]="Clock" class="w-3 h-3 text-[#CCB69B] stroke-[2]"></lucide-icon>
+            </div>
+            <div class="absolute -bottom-2 -left-2 w-6 h-6 rounded-lg bg-[#473144]/10 border border-[#473144]/15 flex items-center justify-center">
+              <lucide-icon [img]="MapPin" class="w-3 h-3 text-[#8a5f7a] stroke-[2]"></lucide-icon>
+            </div>
+          </div>
+          <div class="text-center max-w-xs">
+            <p class="text-base font-bold text-[#c9b6c6]">Aucune salle sélectionnée</p>
+            <p class="text-sm text-[#d4bad0] mt-1.5 leading-relaxed">
+              Choisissez un étage puis une salle<br>pour consulter les disponibilités
+            </p>
+          </div>
+          <div class="flex items-center gap-2 text-[#CCB69B] text-xs font-medium bg-[#fdf9fc] px-4 py-2 rounded-xl border border-[#ede0ea]">
+            <lucide-icon [img]="ArrowLeft" class="w-3.5 h-3.5 stroke-[2]"></lucide-icon>
+            Sélectionnez un étage et une salle
+          </div>
+        </div>
+      }
+
+    </section>
+
+  </main>
+
+</div>

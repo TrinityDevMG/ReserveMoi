@@ -1,0 +1,51 @@
+<div class="etage-scroll flex flex-col gap-1.5 p-3 overflow-y-auto flex-1 min-h-0">
+
+  @if (isLoading) {
+    <div class="flex justify-center items-center py-8">
+      <div class="w-6 h-6 border-2 border-[#CCB69B] border-t-[#473144] rounded-full animate-spin"></div>
+    </div>
+  } @else {
+    @for (etage of etages; track etage.id; let i = $index) {
+      <div
+        class="etage-item flex items-center gap-3 px-3 py-2.5 rounded-xl cursor-pointer border transition-all duration-200"
+        [ngClass]="selectedEtageId === etage.id
+          ? 'bg-[#473144] border-[#473144] shadow-[0_4px_12px_rgba(71,49,68,0.25)]'
+          : 'bg-white border-transparent hover:bg-[#f9f4f8] hover:border-[#e8dae5]'"
+        [style.animation-delay]="i * 60 + 'ms'"
+        (click)="selectEtage(etage)">
+
+        <!-- Icône étage -->
+        <div
+          class="w-8 h-8 rounded-[9px] flex items-center justify-center flex-shrink-0 transition-all duration-200"
+          [ngClass]="selectedEtageId === etage.id ? 'bg-white/20' : 'bg-[#f9f4f8]'">
+          <lucide-icon
+            [img]="getEtageIconLucide(etage.nom)"
+            class="w-4 h-4 stroke-[2] transition-colors duration-200"
+            [ngClass]="selectedEtageId === etage.id ? 'text-[#473144]' : 'text-[#CCB69B]'">
+          </lucide-icon>
+        </div>
+
+        <!-- Infos -->
+        <div class="flex-1 min-w-0">
+          <span
+            class="block text-[0.85rem] font-semibold truncate transition-colors duration-200"
+            [ngClass]="selectedEtageId === etage.id ? 'text-white' : 'text-[#473144]'">
+            {{ etage.nom }}
+          </span>
+          <span
+            class="block text-[0.72rem] truncate transition-colors duration-200"
+            [ngClass]="selectedEtageId === etage.id ? 'text-white/60' : 'text-[#b89db4]'">
+            {{ etage.description }}
+          </span>
+        </div>
+
+        <!-- Chevron si sélectionné -->
+        @if (selectedEtageId === etage.id) {
+          <lucide-icon [img]="ChevronRight" class="w-4 h-4 text-white/70 stroke-[2] flex-shrink-0"></lucide-icon>
+        }
+
+      </div>
+    }
+  }
+
+</div>

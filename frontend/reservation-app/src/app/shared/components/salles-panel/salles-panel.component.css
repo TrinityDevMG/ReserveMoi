@@ -1,0 +1,52 @@
+@keyframes salleSlideIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.salle-card {
+  animation: salleSlideIn 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Scrollbar palette Carlton */
+.salle-scroll {
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #CCB69B transparent;
+}
+
+.card-title{
+    font-size: 22px;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 700;
+}
+
+.card-salle-taille{
+  
+ margin-left: 18px;
+
+}
+
+.salle-scroll::-webkit-scrollbar {
+  width: 4px;
+}
+
+.salle-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.salle-scroll::-webkit-scrollbar-thumb {
+  background: #CCB69B;
+  border-radius: 99px;
+}
+
+.salle-scroll::-webkit-scrollbar-thumb:hover {
+  background: #473144;
+}
+
+/* L'élément host Angular doit aussi occuper toute la hauteur */
+:host {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}

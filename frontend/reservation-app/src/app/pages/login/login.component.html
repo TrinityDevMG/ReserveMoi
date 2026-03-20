@@ -1,0 +1,148 @@
+<!-- Page wrapper — fond plein écran palette chaude -->
+<div class="min-h-screen bg-gradient-to-br from-[#473144] via-[#6b4e65] to-[#CCB69B] flex items-center justify-center p-6 font-['Plus_Jakarta_Sans',sans-serif]">
+
+  <!-- Container centré -->
+  <div class="flex w-full max-w-[900px] min-h-[560px] bg-white rounded-[28px] shadow-[0_32px_80px_rgba(71,49,68,0.35)] overflow-hidden">
+
+    <!-- ── GAUCHE — Illustration ── -->
+    <div class="hidden md:flex flex-col flex-[0_0_50%] bg-gradient-to-br from-[#f9f4f8] via-[#eedfe9] to-[#e4cfe0] p-10 relative overflow-hidden">
+
+      <!-- Cercles déco -->
+      <div class="absolute w-72 h-72 rounded-full bg-[#CCB69B]/20 -top-20 -right-16 pointer-events-none"></div>
+      <div class="absolute w-44 h-44 rounded-full bg-[#473144]/8 -bottom-12 -left-12 pointer-events-none"></div>
+
+      <!-- Brand -->
+      <div class="flex items-center gap-2 relative z-10">
+        <div class="w-9 h-9 rounded-[10px] bg-[#473144] flex items-center justify-center shadow-[0_4px_14px_rgba(71,49,68,0.4)]">
+          <lucide-icon [img]="Building2" class="w-[18px] h-[18px] text-white stroke-[2]"></lucide-icon>
+        </div>
+        <span class="text-[1.15rem] font-extrabold text-[#473144] tracking-tight">
+          Carlton<span class="text-[#CCB69B]">.</span>
+        </span>
+      </div>
+
+      <!-- Tagline -->
+      <div class="mt-7 relative z-10">
+        <h1 class="text-[2rem] font-extrabold text-[#473144] leading-[1.2] tracking-tight">
+          Gérez vos salles<br>
+          <span class="text-[#8a5f7a]">en toute simplicité.</span>
+        </h1>
+        <p class="mt-2.5 text-sm text-[#8a7088] leading-relaxed">
+          Réservations, disponibilités et statistiques<br>depuis un seul tableau de bord.
+        </p>
+      </div>
+
+      <!-- Illustration -->
+      <div class="flex-1 flex items-end justify-center relative z-10 pt-4">
+        <img
+          src="https://img.freepik.com/free-vector/office-concept-illustration_114360-1248.jpg"
+          alt="Gestion de réservation Carlton"
+          class="w-full max-w-[300px] rounded-2xl object-cover"
+          onerror="this.src='https://img.freepik.com/free-vector/business-meeting-concept-illustration_114360-1068.jpg'">
+      </div>
+
+    </div>
+
+    <!-- Séparateur -->
+    <div class="hidden md:block w-px bg-[#f0e6ee] flex-shrink-0"></div>
+
+    <!-- ── DROITE — Formulaire ── -->
+    <div class="flex-1 flex flex-col justify-center px-10 py-8">
+
+      <!-- Header -->
+      <div class="mb-6">
+        <h2 class="text-[1.9rem] font-extrabold text-[#473144] tracking-tight leading-tight"><span class="typewriter">Bienvenue</span></h2>
+        <!-- Underline décoratif -->
+        <div class="flex items-center gap-1.5 mt-2 mb-3">
+          <div class="h-[3px] w-8 rounded-full bg-[#473144]"></div>
+          <div class="h-[3px] w-4 rounded-full bg-[#CCB69B]"></div>
+          <div class="h-[3px] w-2 rounded-full bg-[#CCB69B]/40"></div>
+        </div>
+        <p class="text-sm text-[#a08898]">Connectez-vous à votre espace admin</p>
+      </div>
+
+      <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
+
+        <!-- Email -->
+        <div class="mb-5">
+          <label class="block text-[11px] font-semibold text-[#473144] uppercase tracking-wide mb-1.5">
+            Adresse email
+          </label>
+          <div class="flex items-center gap-2.5 border-[1.5px] rounded-xl px-4 py-3 bg-[#fdf9fc] transition-all duration-200"
+            [class.border-[#e8dae5]]="!(loginForm.get('email')?.invalid && loginForm.get('email')?.touched)"
+            [class.border-[#e87070]]="loginForm.get('email')?.invalid && loginForm.get('email')?.touched"
+            [class.focus-within:border-[#473144]]="true"
+            [class.focus-within:shadow-[0_0_0_4px_rgba(71,49,68,0.08)]]="true"
+            [class.focus-within:bg-white]="true">
+            <lucide-icon [img]="Mail" class="w-[17px] h-[17px] text-[#b89db4] flex-shrink-0 stroke-[1.75]"></lucide-icon>
+            <input
+              type="email"
+              formControlName="email"
+              placeholder="admin@carlton.mg"
+              class="flex-1 border-none outline-none bg-transparent text-sm text-[#2d1f2b] placeholder:text-[#d4bad0] font-['Plus_Jakarta_Sans',sans-serif]">
+          </div>
+          @if (loginForm.get('email')?.hasError('required') && loginForm.get('email')?.touched) {
+            <span class="block text-xs text-[#e87070] mt-1 font-medium">Email requis</span>
+          }
+          @if (loginForm.get('email')?.hasError('email') && loginForm.get('email')?.touched) {
+            <span class="block text-xs text-[#e87070] mt-1 font-medium">Format invalide</span>
+          }
+        </div>
+
+        <!-- Mot de passe -->
+        <div class="mb-5">
+          <label class="block text-[11px] font-semibold text-[#473144] uppercase tracking-wide mb-1.5">
+            Mot de passe
+          </label>
+          <div class="flex items-center gap-2.5 border-[1.5px] rounded-xl px-4 py-3 bg-[#fdf9fc] transition-all duration-200"
+            [class.border-[#e8dae5]]="!(loginForm.get('password')?.invalid && loginForm.get('password')?.touched)"
+            [class.border-[#e87070]]="loginForm.get('password')?.invalid && loginForm.get('password')?.touched"
+            [class.focus-within:border-[#473144]]="true"
+            [class.focus-within:shadow-[0_0_0_4px_rgba(71,49,68,0.08)]]="true"
+            [class.focus-within:bg-white]="true">
+            <lucide-icon [img]="Lock" class="w-[17px] h-[17px] text-[#b89db4] flex-shrink-0 stroke-[1.75]"></lucide-icon>
+            <input
+              [type]="hidePassword ? 'password' : 'text'"
+              formControlName="password"
+              placeholder="••••••••"
+              class="flex-1 border-none outline-none bg-transparent text-sm text-[#2d1f2b] placeholder:text-[#d4bad0] font-['Plus_Jakarta_Sans',sans-serif]">
+            <button type="button" (click)="hidePassword = !hidePassword"
+              class="p-0 bg-transparent border-none cursor-pointer flex items-center text-[#b89db4] hover:text-[#473144] transition-colors">
+              <lucide-icon [img]="hidePassword ? EyeOff : Eye" class="w-[17px] h-[17px] stroke-[1.75]"></lucide-icon>
+            </button>
+          </div>
+          @if (loginForm.get('password')?.hasError('required') && loginForm.get('password')?.touched) {
+            <span class="block text-xs text-[#e87070] mt-1 font-medium">Mot de passe requis</span>
+          }
+        </div>
+
+        <!-- Erreur globale -->
+        @if (errorMessage) {
+          <div class="flex items-center gap-2 bg-red-50 text-red-600 px-4 py-3 rounded-xl text-sm mb-4 border border-red-100 font-medium">
+            <lucide-icon [img]="ShieldAlert" class="w-4 h-4 flex-shrink-0"></lucide-icon>
+            {{ errorMessage }}
+          </div>
+        }
+
+        <!-- Submit -->
+        <button
+          type="submit"
+          [disabled]="loginForm.invalid || isLoading"
+          class="w-full h-[50px] mt-1 bg-[#473144] hover:bg-[#5c4258] disabled:opacity-50 disabled:cursor-not-allowed text-white font-bold rounded-xl flex items-center justify-center gap-2 text-sm cursor-pointer border-none transition-all duration-200 hover:-translate-y-px hover:shadow-[0_8px_24px_rgba(71,49,68,0.4)] shadow-[0_4px_16px_rgba(71,49,68,0.3)] tracking-wide font-['Plus_Jakarta_Sans',sans-serif]">
+          @if (isLoading) {
+            <mat-spinner diameter="20" color="accent"></mat-spinner>
+            <span>Connexion...</span>
+          } @else {
+            Se connecter
+          }
+        </button>
+
+      </form>
+
+      <p class="text-center text-[#c9b6c6] text-[11px] mt-8">© 2026 Carlton Madagascar</p>
+
+    </div>
+
+  </div>
+
+</div>
