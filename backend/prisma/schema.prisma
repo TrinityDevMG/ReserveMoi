@@ -1,0 +1,63 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  
+  provider = "mysql"
+
+}
+
+
+
+ enum resaStatus {
+
+  CONFIRMEE
+  ANNULEE 
+  BLOQUEE
+
+}
+
+
+model Admin {
+
+  id        Int      @id @default(autoincrement())
+  email     String   @unique
+  password  String
+  createdAt DateTime @default(now())
+
+}
+
+model Etage {
+  id          Int     @id @default(autoincrement())
+  nom         String
+  description String?
+  salles      Salle[]
+}
+
+model Salle {
+  id           Int            @id @default(autoincrement())
+  nom          String
+  capacite     Int
+  taille       String         // "petite" ou "grande"
+  tarif        Float          // tarif par heure en Ariary
+  photo        String?        // URL photo
+  etageId      Int
+  etage        Etage          @relation(fields: [etageId], references: [id])
+  reservations Reservation[]
+}
+
+model Reservation {
+  id          Int      @id @default(autoincrement())
+  salleId     Int
+  salle       Salle    @relation(fields: [salleId], references: [id])
+  clientNom   String
+  clientEmail String
+  clientTel   String
+  nbPersonnes Int
+  dateDebut   DateTime
+  dateFin     DateTime
+  statut      resaStatus  @default(CONFIRMEE)
+  notes       String?
+  createdAt   DateTime @default(now())
+}
